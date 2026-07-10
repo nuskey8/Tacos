@@ -22,4 +22,23 @@
       PrivateAssets="all"
     />
   </ItemGroup>
+
+  <!-- for NuGet publish -->
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="README.md" />
+    <EmbeddedResource Include="..\..\LICENSE" />
+  </ItemGroup>
+
+  <Target
+    Name="PackBuildOutputs"
+    DependsOnTargets="SatelliteDllsProjectOutputGroup;DebugSymbolsProjectOutputGroup"
+  >
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetDir)\*.dll" PackagePath="analyzers\dotnet\cs" />
+      <TfmSpecificPackageFile
+        Include="@(SatelliteDllsProjectOutputGroupOutput->'%(FinalOutputPath)')"
+        PackagePath="analyzers\dotnet\cs\%(SatelliteDllsProjectOutputGroupOutput.Culture)\"
+      />
+    </ItemGroup>
+  </Target>
 </Project>

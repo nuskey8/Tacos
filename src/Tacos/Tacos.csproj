@@ -11,4 +11,9 @@
     <PackageTags>tacos;salsa;incremental</PackageTags>
     <Description>An on-demand, incremental computation framework for .NET, heavily inspired by salsa.</Description>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="README.md" />
+    <EmbeddedResource Include="..\..\LICENSE" />
+  </ItemGroup>
 </Project>
