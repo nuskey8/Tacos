@@ -16,4 +16,12 @@
     <None Include="..\..\README.md" Pack="true" PackagePath="README.md" />
     <EmbeddedResource Include="..\..\LICENSE" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference
+      Include="../Tacos.SourceGenerator/Tacos.SourceGenerator.csproj"
+      OutputItemType="Analyzer"
+      ReferenceOutputAssembly="false"
+    />
+  </ItemGroup>
 </Project>
