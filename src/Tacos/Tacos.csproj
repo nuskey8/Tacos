@@ -18,6 +18,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../Tacos.SourceGenerator/Tacos.SourceGenerator.csproj" />
+    <ProjectReference
+      Include="../Tacos.SourceGenerator/Tacos.SourceGenerator.csproj"
+      PrivateAssets="contentfiles;build"
+    />
   </ItemGroup>
 </Project>
