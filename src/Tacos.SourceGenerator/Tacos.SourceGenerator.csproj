@@ -33,15 +33,11 @@
     <EmbeddedResource Include="..\..\LICENSE" />
   </ItemGroup>
 
-  <Target
-    Name="PackBuildOutputs"
-    DependsOnTargets="SatelliteDllsProjectOutputGroup;DebugSymbolsProjectOutputGroup"
-  >
+  <Target Name="PackBuildOutputs">
     <ItemGroup>
-      <TfmSpecificPackageFile Include="$(TargetDir)\*.dll" PackagePath="analyzers\dotnet\cs" />
       <TfmSpecificPackageFile
-        Include="@(SatelliteDllsProjectOutputGroupOutput->'%(FinalOutputPath)')"
-        PackagePath="analyzers\dotnet\cs\%(SatelliteDllsProjectOutputGroupOutput.Culture)\"
+        Include="$(TargetPath)"
+        PackagePath="analyzers/dotnet/cs/Tacos.SourceGenerator.dll"
       />
     </ItemGroup>
   </Target>
