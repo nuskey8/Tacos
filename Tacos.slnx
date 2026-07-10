@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/bench/">
+    <Project Path="bench/Tacos.Benchmarks/Tacos.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/sandbox/">
+    <Project Path="sandbox/Calc/Calc.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Tacos.SourceGenerator/Tacos.SourceGenerator.csproj" />
+    <Project Path="src/Tacos/Tacos.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tacos.Tests/Tacos.Tests.csproj" />
+  </Folder>
+</Solution>

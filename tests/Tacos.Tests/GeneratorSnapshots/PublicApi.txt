@@ -1,0 +1,16 @@
+# One generated API contract fragment per line.
+public global::Tacos.InputId<global::GeneratorSnapshot.SourceFileData> CreateSourceFile(string @path, string @text)
+public string GetSourceFileText(global::Tacos.InputId<global::GeneratorSnapshot.SourceFileData> id)
+public void SetSourceFileText(global::Tacos.InputId<global::GeneratorSnapshot.SourceFileData> id, string value, global::Tacos.Durability durability = global::Tacos.Durability.Low)
+public global::Tacos.InternId<global::GeneratorSnapshot.WordData> InternWord(string @text)
+public string GetWordText(global::Tacos.InternId<global::GeneratorSnapshot.WordData> id)
+public global::Tacos.TrackedId<global::GeneratorSnapshot.NodeData> CreateNode(string @key, string @text)
+public string GetNodeText(global::Tacos.TrackedId<global::GeneratorSnapshot.NodeData> id)
+public partial int Double(int @key)
+public global::Tacos.TacosQueryResult<int> DoubleWithAccumulations(int @key)
+public Update BeginUpdate() => new(this, Runtime.BeginUpdate());
+public Snapshot CreateSnapshot() => new(this, Runtime.Snapshot());
+public void ClearCaches()
+public bool ClearQueryCache(string queryName)
+public int TrimCaches(int maxIdleRevisions)
+public global::Tacos.TacosCacheStatistics GetCacheStatistics()

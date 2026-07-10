@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+    <IsAotCompatible>true</IsAotCompatible>
+
+    <!-- NuGet Packaging -->
+    <IsPackable>true</IsPackable>
+    <PackageTags>tacos;salsa;incremental</PackageTags>
+    <Description>An on-demand, incremental computation framework for .NET, heavily inspired by salsa.</Description>
+  </PropertyGroup>
+</Project>
