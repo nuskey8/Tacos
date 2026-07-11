@@ -46,6 +46,11 @@ public class GeneratorSnapshotTests
         {
             await Assert.That(generated).Contains(fragment);
         }
+        await Assert.That(generated).Contains("__GetDoubleTable()");
+        await Assert.That(generated).Contains("__InitializeDoubleTable()");
+        await Assert.That(generated).Contains("__GetSourceFileTextTable()");
+        await Assert.That(generated).DoesNotContain("Get_Double_Table");
+        await Assert.That(generated).DoesNotContain("Get_SourceFile_Text_Table");
         await Assert.That(result.Diagnostics).IsEmpty();
     }
 }

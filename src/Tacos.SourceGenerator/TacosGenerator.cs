@@ -517,7 +517,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
         );
         using (builder.BeginIndentScope())
         {
-            builder.AppendLine($"=> Get_{method.Name}_Table().Get({KeyExpression(method)});");
+            builder.AppendLine($"=> __Get{method.Name}Table().Get({KeyExpression(method)});");
         }
         builder.AppendLine();
 
@@ -527,7 +527,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
             using (builder.BeginIndentScope())
             {
                 builder.AppendLine(
-                    $"=> Get_{method.Name}_Table().Set({KeyExpression(method)}, value, durability);"
+                    $"=> __Get{method.Name}Table().Set({KeyExpression(method)}, value, durability);"
                 );
             }
         }
@@ -539,7 +539,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
             using (builder.BeginIndentScope())
             {
                 builder.AppendLine(
-                    $"=> Get_{method.Name}_Table().GetWithAccumulations({KeyExpression(method)});"
+                    $"=> __Get{method.Name}Table().GetWithAccumulations({KeyExpression(method)});"
                 );
             }
         }
@@ -575,17 +575,17 @@ public sealed class TacosGenerator : IIncrementalGenerator
                 $"new(this, Runtime, \"{method.Name}\", static (database, key) => database.{query.ImplementationName}({implementationArguments}), {keyComparer}, {valueComparer}, {fallback}, {query.CycleMaxIterations})";
         }
 
-        builder.AppendLine($"{tableType} Get_{method.Name}_Table()");
+        builder.AppendLine($"{tableType} __Get{method.Name}Table()");
         using (builder.BeginIndentScope())
         {
             builder.AppendLine(
-                $"=> global::System.Threading.Volatile.Read(ref {field}) ?? Initialize_{method.Name}_Table();"
+                $"=> global::System.Threading.Volatile.Read(ref {field}) ?? __Initialize{method.Name}Table();"
             );
         }
         builder.AppendLine(
             "[global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]"
         );
-        builder.AppendLine($"{tableType} Initialize_{method.Name}_Table()");
+        builder.AppendLine($"{tableType} __Initialize{method.Name}Table()");
         using (builder.BeginIndentScope())
         {
             builder.AppendLine(
@@ -634,7 +634,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
                 using (builder.BeginIndentScope())
                 {
                     builder.AppendLine(
-                        $"=> transaction.Set(database.Get_{method.Name}_Table(), {KeyExpression(method)}, value, durability);"
+                        $"=> transaction.Set(database.__Get{method.Name}Table(), {KeyExpression(method)}, value, durability);"
                     );
                 }
             }
@@ -650,7 +650,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
                     using (builder.BeginIndentScope())
                     {
                         builder.AppendLine(
-                            $"=> transaction.Set(database.Get_{type.IdName}_{property.Name}_Table(), id, value, durability);"
+                            $"=> transaction.Set(database.__Get{type.IdName}{property.Name}Table(), id, value, durability);"
                         );
                     }
                 }
@@ -702,7 +702,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
         var idType = TypeName(method.ReturnType);
         var field = $"__tacos_{method.Name}";
         var tableType = $"global::Tacos.TrackedEntityTable<{tagType}, {keyType}, {valueType}>";
-        var tableAccessor = $"Get_{method.Name}_EntityTable()";
+        var tableAccessor = $"__Get{method.Name}EntityTable()";
         var keyComparer = ComparerExpression(query.KeyComparer);
         var valueComparer = ComparerExpression(query.ValueComparer);
         var accessibility = AccessibilityText(method.DeclaredAccessibility);
@@ -788,7 +788,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
             var comparer = ComparerExpression(GetComparer(property, ComparerAttributeName));
             builder.AppendLine($"{tableType}? __tacos_{type.IdName}_{property.Name};");
             builder.AppendLine($"object? __tacos_{type.IdName}_{property.Name}_sync;");
-            builder.AppendLine($"internal {tableType} Get_{type.IdName}_{property.Name}_Table()");
+            builder.AppendLine($"internal {tableType} __Get{type.IdName}{property.Name}Table()");
             using (builder.BeginIndentScope())
             {
                 builder.AppendLine(
@@ -808,7 +808,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
             foreach (var property in type.Properties)
             {
                 builder.AppendLine(
-                    $"transaction.Set(Get_{type.IdName}_{property.Name}_Table(), id, {ParameterName(property)}, global::Tacos.Durability.Low);"
+                    $"transaction.Set(__Get{type.IdName}{property.Name}Table(), id, {ParameterName(property)}, global::Tacos.Durability.Low);"
                 );
             }
             builder.AppendLine("transaction.Commit();");
@@ -818,10 +818,10 @@ public sealed class TacosGenerator : IIncrementalGenerator
         {
             builder.AppendLine();
             builder.AppendLine(
-                $"public {TypeName(property.Type)} Get{type.IdName}{property.Name}({type.IdType} id) => Get_{type.IdName}_{property.Name}_Table().Get(id);"
+                $"public {TypeName(property.Type)} Get{type.IdName}{property.Name}({type.IdType} id) => __Get{type.IdName}{property.Name}Table().Get(id);"
             );
             builder.AppendLine(
-                $"public void Set{type.IdName}{property.Name}({type.IdType} id, {TypeName(property.Type)} value, global::Tacos.Durability durability = global::Tacos.Durability.Low) => Get_{type.IdName}_{property.Name}_Table().Set(id, value, durability);"
+                $"public void Set{type.IdName}{property.Name}({type.IdType} id, {TypeName(property.Type)} value, global::Tacos.Durability durability = global::Tacos.Durability.Low) => __Get{type.IdName}{property.Name}Table().Set(id, value, durability);"
             );
         }
         builder.AppendLine();
@@ -863,7 +863,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
             $"global::Tacos.TrackedEntityTable<{type.SchemaType}, {keyType}, {type.SchemaType}>";
         builder.AppendLine($"{tableType}? __tacos_{type.IdName};");
         builder.AppendLine($"object? __tacos_{type.IdName}_sync;");
-        builder.AppendLine($"{tableType} Get_{type.IdName}_Table()");
+        builder.AppendLine($"{tableType} __Get{type.IdName}Table()");
         using (builder.BeginIndentScope())
         {
             builder.AppendLine(
@@ -871,17 +871,17 @@ public sealed class TacosGenerator : IIncrementalGenerator
             );
         }
         builder.AppendLine(
-            $"public {type.IdType} Create{type.IdName}({TypeParameterList(type)}) => Get_{type.IdName}_Table().Track({keyExpression}, {ConstructSchema(type)});"
+            $"public {type.IdType} Create{type.IdName}({TypeParameterList(type)}) => __Get{type.IdName}Table().Track({keyExpression}, {ConstructSchema(type)});"
         );
         builder.AppendLine(
-            $"public bool TryResolve{type.IdName}({type.IdType} id, out {type.SchemaType} value) => Get_{type.IdName}_Table().TryResolve(id, out value);"
+            $"public bool TryResolve{type.IdName}({type.IdType} id, out {type.SchemaType} value) => __Get{type.IdName}Table().TryResolve(id, out value);"
         );
         for (var index = 0; index < type.Properties.Length; index++)
         {
             var property = type.Properties[index];
             var comparer = ComparerExpression(GetComparer(property, ComparerAttributeName));
             builder.AppendLine(
-                $"public {TypeName(property.Type)} Get{type.IdName}{property.Name}({type.IdType} id) => Get_{type.IdName}_Table().GetField(id, {index}, static value => value.{property.Name}, {comparer});"
+                $"public {TypeName(property.Type)} Get{type.IdName}{property.Name}({type.IdType} id) => __Get{type.IdName}Table().GetField(id, {index}, static value => value.{property.Name}, {comparer});"
             );
         }
         builder.AppendLine();
@@ -1154,15 +1154,15 @@ public sealed class TacosGenerator : IIncrementalGenerator
                 yield return $"Set{name}";
                 yield return $"__tacos_{name}";
                 yield return $"__tacos_{name}_sync";
-                yield return $"Get_{name}_Table";
-                yield return $"Initialize_{name}_Table";
+                yield return $"__Get{name}Table";
+                yield return $"__Initialize{name}Table";
                 break;
             case QueryKind.Tracked:
                 yield return $"{name}WithAccumulations";
                 yield return $"__tacos_{name}";
                 yield return $"__tacos_{name}_sync";
-                yield return $"Get_{name}_Table";
-                yield return $"Initialize_{name}_Table";
+                yield return $"__Get{name}Table";
+                yield return $"__Initialize{name}Table";
                 break;
             case QueryKind.Interned:
                 yield return $"Resolve{name}";
@@ -1173,7 +1173,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
                 yield return $"TryResolve{name}";
                 yield return $"__tacos_{name}";
                 yield return $"__tacos_{name}_sync";
-                yield return $"Get_{name}_EntityTable";
+                yield return $"__Get{name}EntityTable";
                 foreach (
                     var property in method
                         .Parameters[1]
