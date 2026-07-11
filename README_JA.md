@@ -16,7 +16,7 @@ Tacosは.NET向けのオンデマンド、インクリメンタル計算のた�
 Tacosを利用するには.NET 10以上が必要です。NuGet経由でのインストールが可能です。
 
 ```bash
-dotnet add Tacos
+dotnet add package Tacos
 ```
 
 ## 使い方
@@ -30,7 +30,7 @@ using Tacos;
 
 // 入力ファイルを表す構造体
 [Input]
-public readonly record struct SourceFileData(string Path, string Text);
+public readonly record struct SourceFile(string Path, string Text);
 ```
 
 ### データベース
@@ -44,7 +44,7 @@ public sealed partial class ExampleDatabase : TacosDatabase { }
 これに先ほど定義したInput型を登録します。
 
 ```cs
-[TacosInput(typeof(SourceFileData))]
+[TacosInput(typeof(SourceFile))]
 public sealed partial class ExampleDatabase : TacosDatabase { }
 ```
 
@@ -76,9 +76,9 @@ Trackedメソッドは以下のように定義されます。
 public sealed partial class ExampleDatabase : TacosDatabase
 {
     [Tracked]
-    public partial int LineCount(InputId<SourceFileData> file);
+    public partial int LineCount(InputId<SourceFile> file);
 
-    int LineCountCore(InputId<SourceFileData> file)
+    int LineCountCore(InputId<SourceFile> file)
     {
         return GetSourceFileText(file).Split('\n').Length;
     }
@@ -89,13 +89,13 @@ public sealed partial class ExampleDatabase : TacosDatabase
 
 ```cs
 [Tracked]
-public partial int LineCount(InputId<SourceFileData> file);
+public partial int LineCount(InputId<SourceFile> file);
 ```
 
 実際の実装は`MethodName + Core`という名前のメソッドに記述します。
 
 ```cs
-int LineCountCore(InputId<SourceFileData> file)
+int LineCountCore(InputId<SourceFile> file)
 {
     return GetSourceFileText(file).Split('\n').Length;
 }
@@ -179,9 +179,9 @@ var diagnostics = await Task.Run(() =>
 public sealed record Diagnostic(string Code, string Message);
 
 [Tracked]
-public partial SyntaxTree Parse(InputId<SourceFileData> file);
+public partial SyntaxTree Parse(InputId<SourceFile> file);
 
-private SyntaxTree ParseCore(InputId<SourceFileData> file)
+private SyntaxTree ParseCore(InputId<SourceFile> file)
 {
     var tree = Parser.Parse(GetSourceFileText(file));
     foreach (var error in tree.Errors)

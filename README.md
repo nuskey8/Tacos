@@ -16,7 +16,7 @@ Tacos is a framework for on-demand, incremental computation for .NET. Its concep
 Tacos requires .NET 10 or later. It can be installed via NuGet.
 
 ```bash
-dotnet add Tacos
+dotnet add package Tacos
 ```
 
 ## Usage
@@ -30,7 +30,7 @@ using Tacos;
 
 // Struct representing a source file
 [Input]
-public readonly record struct SourceFileData(string Path, string Text);
+public readonly record struct SourceFile(string Path, string Text);
 ```
 
 ### Database
@@ -44,7 +44,7 @@ public sealed partial class ExampleDatabase : TacosDatabase { }
 Register the previously defined Input type to it:
 
 ```cs
-[TacosInput(typeof(SourceFileData))]
+[TacosInput(typeof(SourceFile))]
 public sealed partial class ExampleDatabase : TacosDatabase { }
 ```
 
@@ -76,9 +76,9 @@ Tracked methods are defined as follows:
 public sealed partial class ExampleDatabase : TacosDatabase
 {
     [Tracked]
-    public partial int LineCount(InputId<SourceFileData> file);
+    public partial int LineCount(InputId<SourceFile> file);
 
-    int LineCountCore(InputId<SourceFileData> file)
+    int LineCountCore(InputId<SourceFile> file)
     {
         return GetSourceFileText(file).Split('\n').Length;
     }
@@ -89,13 +89,13 @@ Methods intended as an external API are marked with the `[Tracked]` attribute, a
 
 ```cs
 [Tracked]
-public partial int LineCount(InputId<SourceFileData> file);
+public partial int LineCount(InputId<SourceFile> file);
 ```
 
 The actual implementation is written in a method named `MethodName + Core`.
 
 ```cs
-int LineCountCore(InputId<SourceFileData> file)
+int LineCountCore(InputId<SourceFile> file)
 {
     return GetSourceFileText(file).Split('\n').Length;
 }
@@ -177,9 +177,9 @@ In addition to query results, you can maintain information such as diagnostics a
 public sealed record Diagnostic(string Code, string Message);
 
 [Tracked]
-public partial SyntaxTree Parse(InputId<SourceFileData> file);
+public partial SyntaxTree Parse(InputId<SourceFile> file);
 
-private SyntaxTree ParseCore(InputId<SourceFileData> file)
+private SyntaxTree ParseCore(InputId<SourceFile> file)
 {
     var tree = Parser.Parse(GetSourceFileText(file));
     foreach (var error in tree.Errors)
