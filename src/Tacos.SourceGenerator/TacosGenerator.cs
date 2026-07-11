@@ -833,7 +833,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
             $"readonly global::Tacos.TacosInternPool<{type.SchemaType}, {type.SchemaType}> __tacos_{type.IdName} = new();"
         );
         builder.AppendLine(
-            $"public {type.IdType} Intern{type.IdName}({TypeParameterList(type)}) => __tacos_{type.IdName}.Intern(new {type.SchemaType}({TypeArgumentList(type)}));"
+            $"public {type.IdType} Intern{type.IdName}({TypeParameterList(type)}) => __tacos_{type.IdName}.Intern({ConstructSchema(type)});"
         );
         foreach (var property in type.Properties)
         {
@@ -871,7 +871,7 @@ public sealed class TacosGenerator : IIncrementalGenerator
             );
         }
         builder.AppendLine(
-            $"public {type.IdType} Create{type.IdName}({TypeParameterList(type)}) => Get_{type.IdName}_Table().Track({keyExpression}, new {type.SchemaType}({TypeArgumentList(type)}));"
+            $"public {type.IdType} Create{type.IdName}({TypeParameterList(type)}) => Get_{type.IdName}_Table().Track({keyExpression}, {ConstructSchema(type)});"
         );
         builder.AppendLine(
             $"public bool TryResolve{type.IdName}({type.IdType} id, out {type.SchemaType} value) => Get_{type.IdName}_Table().TryResolve(id, out value);"
@@ -897,6 +897,53 @@ public sealed class TacosGenerator : IIncrementalGenerator
 
     static string TypeArgumentList(TacosTypeModel type) =>
         string.Join(", ", type.Properties.Select(ParameterName));
+
+    static string ConstructSchema(TacosTypeModel type)
+    {
+        var constructor = type
+            .Schema.InstanceConstructors.Where(constructor =>
+                constructor.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal
+                && constructor.Parameters.All(parameter =>
+                    type.Properties.Any(property =>
+                        string.Equals(
+                            property.Name,
+                            parameter.Name,
+                            StringComparison.OrdinalIgnoreCase
+                        ) && SymbolEqualityComparer.Default.Equals(property.Type, parameter.Type)
+                    )
+                )
+            )
+            .OrderByDescending(constructor => constructor.Parameters.Length)
+            .FirstOrDefault();
+        var arguments = constructor is null
+            ? TypeArgumentList(type)
+            : string.Join(
+                ", ",
+                constructor.Parameters.Select(parameter =>
+                    ParameterName(
+                        type.Properties.First(property =>
+                            string.Equals(
+                                property.Name,
+                                parameter.Name,
+                                StringComparison.OrdinalIgnoreCase
+                            )
+                            && SymbolEqualityComparer.Default.Equals(property.Type, parameter.Type)
+                        )
+                    )
+                )
+            );
+        var initializers = type
+            .Properties.Where(property =>
+                property.SetMethod?.DeclaredAccessibility
+                    is Accessibility.Public
+                        or Accessibility.Internal
+            )
+            .Select(property => $"{property.Name} = {ParameterName(property)}")
+            .ToArray();
+        var initializer =
+            initializers.Length == 0 ? "" : $" {{ {string.Join(", ", initializers)} }}";
+        return $"new {type.SchemaType}({arguments}){initializer}";
+    }
 
     static string ParameterName(IPropertySymbol property) =>
         "@" + char.ToLowerInvariant(property.Name[0]) + property.Name.Substring(1);

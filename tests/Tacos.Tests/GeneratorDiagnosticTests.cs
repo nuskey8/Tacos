@@ -74,4 +74,54 @@ public class GeneratorDiagnosticTests
 
         return driver.RunGenerators(compilation).GetRunResult();
     }
+
+    [Test]
+    public async Task RegisteredTypesSupportRequiredInitProperties()
+    {
+        const string source = """
+            using Tacos;
+
+            [Interned]
+            public sealed class SymbolData
+            {
+                public required string Name { get; init; }
+                public required int Arity { get; init; }
+            }
+
+            [Tracked]
+            public sealed class ItemData
+            {
+                [Identity]
+                public required string Key { get; init; }
+                public required string Value { get; init; }
+            }
+
+            [TacosIntern(typeof(SymbolData))]
+            [TacosTracked(typeof(ItemData))]
+            public sealed partial class TestDatabase : TacosDatabase;
+            """;
+        var syntaxTree = CSharpSyntaxTree.ParseText(source);
+        var references = AppDomain
+            .CurrentDomain.GetAssemblies()
+            .Where(assembly => !assembly.IsDynamic && !string.IsNullOrEmpty(assembly.Location))
+            .Select(assembly => MetadataReference.CreateFromFile(assembly.Location));
+        var compilation = CSharpCompilation.Create(
+            "RequiredInitGeneratorTest",
+            [syntaxTree],
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+        );
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(new TacosGenerator());
+
+        driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
+
+        await Assert.That(diagnostics).IsEmpty();
+        await Assert
+            .That(
+                output
+                    .GetDiagnostics()
+                    .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            )
+            .IsEmpty();
+    }
 }
